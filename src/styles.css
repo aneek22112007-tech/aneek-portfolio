@@ -620,10 +620,9 @@ html[data-view="recruiter"] .hero-backdrop-type {
 
 .hero-foreground {
   position: relative;
-  max-width: 38rem;
+  max-width: 36rem;
   pointer-events: auto;
-  background: linear-gradient(90deg, rgba(2, 3, 10, 0.78) 0%, rgba(2, 3, 10, 0.35) 75%, transparent 100%);
-  padding: 1.5rem 1.8rem 1.5rem 0;
+  padding: 1rem 0;
 }
 
 html[data-view="recruiter"] .hero-foreground {

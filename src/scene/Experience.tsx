@@ -1,9 +1,12 @@
 import { Suspense, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
+import { Environment } from '@react-three/drei/core/Environment.js'
+import { Lightformer } from '@react-three/drei/core/Lightformer.js'
 import * as THREE from 'three'
 import { GatewayCore } from './GatewayCore'
 import { ParallelDag } from './ParallelDag'
 import { CORRIDOR_START_Z, CORRIDOR_STEP_Z, CORRIDOR_Y, SignalCorridor } from './SignalCorridor'
+import { SpaceField } from './SpaceField'
 import { EXHIBITS } from '../data/portfolioData'
 import { sceneState } from './state'
 
@@ -90,11 +93,18 @@ export function Experience({ onProjectClick }: { onProjectClick: (id: string) =>
   return (
     <>
       <color attach="background" args={['#02030a']} />
-      <fog attach="fog" args={['#02030a', 14, 52]} />
-      <hemisphereLight args={['#b8d0ff', '#0c1020', 0.92]} />
-      <directionalLight position={[4.5, 5.5, 6.5]} intensity={2.1} color="#eef6ff" />
-      <directionalLight position={[-5, 2.5, 3]} intensity={1.15} color="#6b5cff" />
-      <directionalLight position={[2, -3, 4]} intensity={0.85} color="#38e8ff" />
+      <fog attach="fog" args={['#02030a', 16, 56]} />
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={2.6} color="#dceaff" position={[0, 5, 4]} scale={[12, 4, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={2.8} color="#38e8ff" position={[-6, 1, 3]} scale={[4, 10, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={1.6} color="#f5b749" position={[6, -2, 3]} scale={[4, 8, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={1.5} color="#5842d8" position={[0, -5, -2]} scale={[14, 6, 1]} target={[0, 0, 0]} />
+      </Environment>
+      <hemisphereLight args={['#c8dcff', '#0c1024', 0.85]} />
+      <directionalLight position={[4.5, 5.5, 6.5]} intensity={1.9} color="#eef6ff" />
+      <directionalLight position={[-5, 2.5, 3]} intensity={1.05} color="#6b5cff" />
+
+      <SpaceField />
 
       <Suspense fallback={null}>
         <GatewayCore />

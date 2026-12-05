@@ -23,17 +23,17 @@ export const horizonGridFragment = /* glsl */ `
     float gridMask = 1.0 - min(line, 1.0);
 
     float dist = length(vWorldPos.xz - vec2(0.0, vWorldPos.z * 0.25));
-    float radialFade = smoothstep(26.0, 2.5, dist);
+    float radialFade = smoothstep(28.0, 2.5, dist);
 
     float wave = sin(vWorldPos.z * 0.45 - uTime * 1.4 - uScroll * 12.0) * 0.5 + 0.5;
     float waveBand = pow(wave, 5.0);
 
     vec3 base = vec3(0.012, 0.015, 0.032);
-    vec3 indigoGlow = vec3(0.09, 0.06, 0.24) * radialFade * 0.45;
-    vec3 gridCol = mix(vec3(0.14, 0.22, 0.36), uAccent, waveBand * 0.65);
+    vec3 indigoGlow = vec3(0.11, 0.08, 0.28) * radialFade * 0.55;
+    vec3 gridCol = mix(vec3(0.16, 0.26, 0.44), uAccent, waveBand * 0.72);
 
-    vec3 col = base + indigoGlow + gridCol * gridMask * radialFade * (0.28 + waveBand * 0.45);
-    float alpha = clamp(radialFade * (0.22 + gridMask * 0.68), 0.0, 0.92);
+    vec3 col = base + indigoGlow + gridCol * gridMask * radialFade * (0.34 + waveBand * 0.5);
+    float alpha = clamp(radialFade * (0.24 + gridMask * 0.72), 0.0, 0.92);
     gl_FragColor = vec4(col, alpha);
   }
 `
@@ -42,15 +42,10 @@ export const watershedVertex = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vPos;
   varying vec3 vViewDir;
-  uniform float uTime;
-  uniform float uQuality;
 
   void main() {
-    vec3 p = position;
-    float ridge = sin(p.x * 4.5 + uTime * 0.5) * cos(p.y * 4.2 - uTime * 0.35) * sin(p.z * 4.5);
-    p += normal * ridge * (0.045 * uQuality + 0.025);
-    vPos = p;
-    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+    vPos = position;
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
     vNormal = normalize(normalMatrix * normal);
     vViewDir = normalize(-mvPos.xyz);
     gl_Position = projectionMatrix * mvPos;
@@ -66,17 +61,25 @@ export const watershedFragment = /* glsl */ `
   uniform vec3 uSecondary;
 
   void main() {
-    float n = sin(vPos.x * 6.0 + uTime * 0.4) * cos(vPos.y * 6.0 - uTime * 0.3) + sin(vPos.z * 5.0) * 0.5;
-    float contour = abs(fract(n * 3.2) - 0.5);
-    float line = 1.0 - smoothstep(0.03, 0.09, contour);
+    vec3 p = normalize(vPos);
+    float field =
+      sin(p.x * 4.8 + uTime * 0.28) * cos(p.y * 4.4 - uTime * 0.22) +
+      0.55 * sin(p.z * 5.2 + p.x * 2.4 - uTime * 0.18);
 
-    float stress = smoothstep(-0.35, 0.65, sin(vPos.x * 2.1 + vPos.y * 1.7 + uTime * 0.28));
+    float band = field * 4.2;
+    float contourDist = abs(fract(band) - 0.5) / max(fwidth(band), 0.001);
+    float line = 1.0 - smoothstep(0.65, 1.65, contourDist);
+
+    float stress = smoothstep(-0.45, 0.65, sin(p.x * 2.2 + p.y * 1.9 + uTime * 0.22));
     vec3 contourCol = mix(uPrimary, uSecondary, stress);
 
-    float fresnel = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewDir)), 0.0), 2.6);
-    vec3 core = vec3(0.02, 0.03, 0.065);
-    vec3 col = core + contourCol * line * 0.95 + uPrimary * fresnel * 0.55;
-    gl_FragColor = vec4(col, 0.88);
+    float ndotv = max(dot(normalize(vNormal), normalize(vViewDir)), 0.0);
+    float fresnel = pow(1.0 - ndotv, 2.8);
+
+    vec3 glassBase = vec3(0.02, 0.035, 0.075);
+    vec3 col = glassBase + contourCol * line * 0.92 + vec3(0.22, 0.78, 1.0) * fresnel * 0.68;
+    float alpha = clamp(0.45 + line * 0.45 + fresnel * 0.42, 0.0, 0.96);
+    gl_FragColor = vec4(col, alpha);
   }
 `
 
@@ -97,8 +100,40 @@ export const beamFragment = /* glsl */ `
   void main() {
     float edgeFade = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
     float pulse = pow(sin((vUv.y * 1.0 - uTime * 0.45 + uPhase) * 6.28318) * 0.5 + 0.5, 8.0);
-    float alpha = edgeFade * (0.14 + pulse * 0.78);
-    vec3 col = mix(vec3(0.45, 0.55, 0.85), uColor, pulse);
+    float alpha = edgeFade * (0.16 + pulse * 0.8);
+    vec3 col = mix(vec3(0.45, 0.58, 0.9), uColor, pulse);
     gl_FragColor = vec4(col, alpha);
+  }
+`
+
+export const starfieldVertex = /* glsl */ `
+  attribute float aSize;
+  attribute float aPhase;
+  varying float vPhase;
+  uniform float uTime;
+  uniform float uPixelRatio;
+
+  void main() {
+    vPhase = aPhase;
+    vec3 p = position;
+    p.y += sin(uTime * 0.22 + aPhase * 6.28318) * 0.12;
+    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = aSize * uPixelRatio * (18.0 / max(-mvPos.z, 1.5));
+    gl_Position = projectionMatrix * mvPos;
+  }
+`
+
+export const starfieldFragment = /* glsl */ `
+  varying float vPhase;
+  uniform float uTime;
+
+  void main() {
+    vec2 uv = gl_PointCoord - 0.5;
+    float d = length(uv);
+    if (d > 0.5) discard;
+    float glow = pow(1.0 - d * 2.0, 2.2);
+    float twinkle = 0.65 + 0.35 * sin(uTime * 1.4 + vPhase * 18.0);
+    vec3 col = mix(vec3(0.42, 0.62, 1.0), vec3(0.22, 0.91, 1.0), vPhase);
+    gl_FragColor = vec4(col, glow * twinkle * 0.75);
   }
 `

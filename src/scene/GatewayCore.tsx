@@ -8,24 +8,24 @@ import { sceneState } from './state'
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/gateway-core.glb`
 const BLADES = 14
-const PACKETS = 18
+const PACKETS = 14
 
 function makeIrisBladeGeometry() {
   const shape = new THREE.Shape()
-  shape.moveTo(0.08, 0.02)
-  shape.bezierCurveTo(0.02, 0.24, -0.16, 0.42, -0.45, 0.36)
-  shape.bezierCurveTo(-0.78, 0.28, -1.02, 0.14, -1.16, 0.01)
-  shape.bezierCurveTo(-0.98, -0.07, -0.68, -0.13, -0.36, -0.1)
-  shape.bezierCurveTo(-0.1, -0.06, 0.02, -0.02, 0.08, 0.02)
+  shape.moveTo(0.06, 0.018)
+  shape.bezierCurveTo(0.02, 0.22, -0.14, 0.38, -0.42, 0.32)
+  shape.bezierCurveTo(-0.72, 0.24, -0.94, 0.12, -1.06, 0.01)
+  shape.bezierCurveTo(-0.88, -0.06, -0.62, -0.11, -0.32, -0.08)
+  shape.bezierCurveTo(-0.08, -0.05, 0.02, -0.02, 0.06, 0.018)
   const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.025,
+    depth: 0.018,
     bevelEnabled: true,
-    bevelThickness: 0.006,
-    bevelSize: 0.005,
+    bevelThickness: 0.004,
+    bevelSize: 0.004,
     bevelSegments: 1,
     curveSegments: 8,
   })
-  geo.translate(0, 0, -0.012)
+  geo.translate(0, 0, -0.009)
   geo.computeVertexNormals()
   return geo
 }
@@ -41,7 +41,7 @@ export function GatewayCore() {
   const rootRef = useRef<THREE.Group>(null)
   const ringARef = useRef<THREE.Mesh>(null)
   const ringBRef = useRef<THREE.Mesh>(null)
-  const cubeRef = useRef<THREE.Mesh>(null)
+  const cubeGroupRef = useRef<THREE.Group>(null)
   const packetsRef = useRef<THREE.InstancedMesh>(null)
   const pivots = useRef<(THREE.Group | null)[]>([])
   const dummy = useMemo(() => new THREE.Object3D(), [])
@@ -51,9 +51,10 @@ export function GatewayCore() {
   const bladeMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: '#202634',
-        metalness: 0.85,
-        roughness: 0.28,
+        color: '#4e5b78',
+        metalness: 0.88,
+        roughness: 0.25,
+        envMapIntensity: 1.4,
         polygonOffset: true,
         polygonOffsetFactor: 1,
         polygonOffsetUnits: 1,
@@ -61,10 +62,11 @@ export function GatewayCore() {
     [],
   )
 
+  const cubeEdgeGeo = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(0.36, 0.36, 0.36)), [])
+
   const watershedUniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uQuality: { value: 1 },
       uPrimary: { value: new THREE.Color('#2ce6b5') },
       uSecondary: { value: new THREE.Color('#f5b749') },
     }),
@@ -75,8 +77,9 @@ export function GatewayCore() {
     return () => {
       bladeGeo.dispose()
       bladeMat.dispose()
+      cubeEdgeGeo.dispose()
     }
-  }, [bladeGeo, bladeMat])
+  }, [bladeGeo, bladeMat, cubeEdgeGeo])
 
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime
@@ -84,54 +87,52 @@ export function GatewayCore() {
     if (!root) return
 
     const mobile = state.size.width < 820
-    const targetX = mobile ? 0 : 1.38
-    const targetY = mobile ? 0.88 : -0.04
-    const targetScale = mobile ? 0.56 : 0.88
+    const targetX = mobile ? 0.0 : 1.52
+    const targetY = mobile ? 0.92 : 0.02
+    const targetScale = mobile ? 0.52 : 0.76
 
     root.position.x = THREE.MathUtils.damp(root.position.x, targetX, 4, dt)
     root.position.y = THREE.MathUtils.damp(root.position.y, targetY, 4, dt)
     root.scale.setScalar(THREE.MathUtils.damp(root.scale.x, targetScale, 4, dt))
 
-    // Hide cleanly once camera dives deep into the corridor
-    root.visible = sceneState.scrollProgress < 0.52
+    root.visible = sceneState.scrollProgress < 0.45
 
     const mx = sceneState.reduced ? 0 : sceneState.pointerX * 0.14
     const my = sceneState.reduced ? 0 : sceneState.pointerY * 0.1
-    root.rotation.y = THREE.MathUtils.damp(root.rotation.y, -0.34 + mx, 3.5, dt)
-    root.rotation.x = THREE.MathUtils.damp(root.rotation.x, 0.12 - my, 3.5, dt)
+    root.rotation.y = THREE.MathUtils.damp(root.rotation.y, -0.32 + mx, 3.5, dt)
+    root.rotation.x = THREE.MathUtils.damp(root.rotation.x, 0.1 - my, 3.5, dt)
 
-    // Aperture opens/breathes gently on scroll from Hero -> About
-    const scrollAperture = THREE.MathUtils.clamp(0.18 + sceneState.scrollProgress * 2.2, 0.18, 0.65)
-    const breathe = sceneState.reduced ? 0 : Math.sin(t * 0.9) * 0.025
+    // Mechanical iris blades subtly sweep on scroll
+    const scrollAperture = THREE.MathUtils.clamp(0.28 + sceneState.scrollProgress * 2.0, 0.28, 0.65)
+    const breathe = sceneState.reduced ? 0 : Math.sin(t * 0.85) * 0.025
     const ap = scrollAperture + breathe
     pivots.current.forEach((p, idx) => {
       if (!p) return
       const base = (idx / BLADES) * Math.PI * 2
-      p.rotation.z = base + ap * 0.95
+      p.rotation.z = base + ap * 0.9
     })
 
     if (!sceneState.reduced) {
       if (ringARef.current) {
-        ringARef.current.rotation.x = 0.65 + t * 0.24
-        ringARef.current.rotation.y = t * 0.18
+        ringARef.current.rotation.x = 0.65 + t * 0.22
+        ringARef.current.rotation.y = t * 0.16
       }
       if (ringBRef.current) {
-        ringBRef.current.rotation.y = -0.45 - t * 0.22
-        ringBRef.current.rotation.z = t * 0.15
+        ringBRef.current.rotation.y = -0.45 - t * 0.2
+        ringBRef.current.rotation.z = t * 0.14
       }
-      if (cubeRef.current) {
-        cubeRef.current.rotation.x = t * 0.55
-        cubeRef.current.rotation.y = t * 0.72
-        cubeRef.current.position.y = -0.82 + Math.sin(t * 1.4) * 0.06
+      if (cubeGroupRef.current) {
+        cubeGroupRef.current.rotation.x = t * 0.45
+        cubeGroupRef.current.rotation.y = t * 0.6
+        cubeGroupRef.current.position.y = -0.78 + Math.sin(t * 1.3) * 0.05
       }
     }
 
     watershedUniforms.uTime.value = sceneState.reduced ? 0 : t
-    watershedUniforms.uQuality.value = sceneState.quality
 
     const mesh = packetsRef.current
     if (mesh) {
-      const count = sceneState.isMobile ? 10 : PACKETS
+      const count = sceneState.isMobile ? 8 : PACKETS
       for (let i = 0; i < PACKETS; i += 1) {
         if (i >= count) {
           dummy.scale.setScalar(0)
@@ -140,10 +141,10 @@ export function GatewayCore() {
           continue
         }
         const lane = (i % 3) - 1
-        const speed = 0.65 + (i % 5) * 0.12
-        const phase = ((t * speed + i * 0.37) % 1) * 7.2 - 3.6
-        dummy.position.set(phase, lane * 0.085, (i % 2 === 0 ? 1 : -1) * 0.05)
-        dummy.scale.set(0.22, 0.012, 0.012)
+        const speed = 0.55 + (i % 5) * 0.11
+        const phase = ((t * speed + i * 0.37) % 1) * 5.8 - 2.9
+        dummy.position.set(phase, lane * 0.075, (i % 2 === 0 ? 1 : -1) * 0.04)
+        dummy.scale.set(0.18, 0.01, 0.01)
         dummy.rotation.set(0, 0, 0)
         dummy.updateMatrix()
         mesh.setMatrixAt(i, dummy.matrix)
@@ -153,7 +154,7 @@ export function GatewayCore() {
   })
 
   return (
-    <group ref={rootRef} position={[1.38, -0.04, 0]}>
+    <group ref={rootRef} position={[1.52, 0.02, 0]} scale={0.76}>
       <primitive object={clonedModel} />
 
       {/* Mechanical Fail-Closed Iris Blades */}
@@ -165,7 +166,7 @@ export function GatewayCore() {
             ref={(el) => {
               pivots.current[i] = el
             }}
-            position={[Math.cos(base) * 1.24, Math.sin(base) * 1.24, (i - BLADES / 2) * 0.0028]}
+            position={[Math.cos(base) * 1.12, Math.sin(base) * 1.12, (i - BLADES / 2) * 0.0025]}
           >
             <mesh geometry={bladeGeo} material={bladeMat} />
           </group>
@@ -174,17 +175,23 @@ export function GatewayCore() {
 
       {/* Concept 3: Observatory Gyroscopic Gimbal Rings */}
       <mesh ref={ringARef} rotation={[0.65, 0.2, 0]}>
-        <torusGeometry args={[2.16, 0.022, 14, 88]} />
-        <meshStandardMaterial color="#8fa8c8" metalness={0.88} roughness={0.22} />
+        <torusGeometry args={[1.68, 0.02, 16, 96]} />
+        <meshStandardMaterial color="#a6bbd9" metalness={0.92} roughness={0.18} envMapIntensity={1.6} />
       </mesh>
       <mesh ref={ringBRef} rotation={[-0.45, 0.5, 0]}>
-        <torusGeometry args={[2.36, 0.016, 12, 88]} />
-        <meshStandardMaterial color="#38e8ff" emissive="#12728c" emissiveIntensity={0.45} metalness={0.6} roughness={0.25} />
+        <torusGeometry args={[1.86, 0.014, 14, 96]} />
+        <meshStandardMaterial
+          color="#38e8ff"
+          emissive="#158ba8"
+          emissiveIntensity={0.65}
+          metalness={0.75}
+          roughness={0.22}
+        />
       </mesh>
 
-      {/* Translucent Topographic Watershed Core */}
-      <mesh position={[0, 0, -0.22]}>
-        <icosahedronGeometry args={[0.72, 4]} />
+      {/* Smooth Translucent Topographic Watershed Core */}
+      <mesh position={[0, 0, -0.14]}>
+        <sphereGeometry args={[0.66, 64, 64]} />
         <shaderMaterial
           vertexShader={watershedVertex}
           fragmentShader={watershedFragment}
@@ -195,22 +202,28 @@ export function GatewayCore() {
       </mesh>
 
       {/* Concept 1: Isolated Quarantined Amber Canary Cube */}
-      <group position={[1.32, -0.82, 0.58]}>
-        <mesh ref={cubeRef}>
-          <boxGeometry args={[0.38, 0.38, 0.38]} />
-          <meshPhysicalMaterial
-            color="#9faec8"
+      <group ref={cubeGroupRef} position={[1.18, -0.78, 0.52]}>
+        <lineSegments geometry={cubeEdgeGeo}>
+          <lineBasicMaterial color="#ffb457" transparent opacity={0.75} />
+        </lineSegments>
+        <mesh>
+          <boxGeometry args={[0.35, 0.35, 0.35]} />
+          <meshStandardMaterial
+            color="#38445c"
             transparent
-            opacity={0.28}
-            roughness={0.12}
-            metalness={0.1}
-            transmission={0.65}
-            thickness={0.4}
+            opacity={0.22}
+            roughness={0.1}
+            metalness={0.5}
           />
         </mesh>
         <mesh>
-          <octahedronGeometry args={[0.11, 0]} />
-          <meshStandardMaterial color="#ff9d3b" emissive="#ff6b2b" emissiveIntensity={1.6} toneMapped={false} />
+          <octahedronGeometry args={[0.1, 0]} />
+          <meshStandardMaterial
+            color="#ff9d3b"
+            emissive="#ff6b2b"
+            emissiveIntensity={1.5}
+            toneMapped={false}
+          />
         </mesh>
       </group>
 
@@ -219,9 +232,6 @@ export function GatewayCore() {
         <boxGeometry args={[1, 1, 1]} />
         <meshBasicMaterial color="#38e8ff" toneMapped={false} />
       </instancedMesh>
-
-      <pointLight position={[0.2, 0.1, 1.2]} intensity={1.8} distance={6} color="#38e8ff" />
-      <pointLight position={[1.32, -0.82, 0.7]} intensity={1.2} distance={3} color="#ff8e3c" />
     </group>
   )
 }

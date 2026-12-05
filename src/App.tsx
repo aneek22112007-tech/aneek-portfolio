@@ -96,11 +96,6 @@ export function App() {
       <main className="page-main">
         {/* ACT 1: HERO */}
         <section id="home" className="hero-section" data-act="hero">
-          <div className="hero-backdrop-type" aria-hidden="true">
-            <span>ANEEK</span>
-            <span>DAS</span>
-          </div>
-
           <div className="hero-foreground">
             <p className="hero-kicker mono">
               <span>{PERSON.location}</span>
