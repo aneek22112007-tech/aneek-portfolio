@@ -75,9 +75,9 @@ export function Join() {
       <mesh geometry={geometry} material={material} />
       <mesh position={[2.05, 0, 0]}>
         <sphereGeometry args={[0.035, 16, 16]} />
-        <meshBasicMaterial color="#fff6e8" />
+        <meshStandardMaterial color="#f3eadc" emissive="#8a7358" emissiveIntensity={0.35} roughness={0.3} metalness={0.15} />
       </mesh>
-      <pointLight position={[2.05, 0.1, 0.4]} intensity={6} distance={4.5} color="#ffe1b5" />
+      <pointLight position={[2.05, 0.1, 0.4]} intensity={1.6} distance={3.2} color="#ffe1b5" />
     </group>
   )
 }

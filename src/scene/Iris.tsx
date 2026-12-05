@@ -3,21 +3,27 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sceneState } from './state'
 
-const BLADES = 10
-const PIVOT = 1.46
+const BLADES = 16
+const PIVOT = 1.38
 
 function makeBlade() {
   const shape = new THREE.Shape()
-  shape.moveTo(0.1, 0.36)
-  shape.lineTo(-0.42, 0.66)
-  shape.lineTo(-1.05, 0.46)
-  shape.lineTo(-1.58, 0.14)
-  shape.lineTo(-1.7, 0)
-  shape.lineTo(-1.5, -0.2)
-  shape.lineTo(-0.72, -0.18)
-  shape.lineTo(0.04, -0.24)
-  shape.closePath()
-  return new THREE.ShapeGeometry(shape, 2)
+  shape.moveTo(0.1, 0.02)
+  shape.bezierCurveTo(0.02, 0.28, -0.18, 0.46, -0.5, 0.4)
+  shape.bezierCurveTo(-0.86, 0.32, -1.12, 0.16, -1.3, 0.015)
+  shape.bezierCurveTo(-1.12, -0.08, -0.78, -0.15, -0.4, -0.12)
+  shape.bezierCurveTo(-0.12, -0.08, 0.02, -0.03, 0.1, 0.02)
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.032,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.007,
+    bevelSegments: 1,
+    curveSegments: 10,
+  })
+  geometry.translate(0, 0, -0.016)
+  geometry.computeVertexNormals()
+  return geometry
 }
 
 export function Iris() {
@@ -32,18 +38,21 @@ export function Iris() {
   const bladeMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: '#8d6a45',
-        metalness: 0.92,
-        roughness: 0.38,
+        color: '#b6895c',
+        metalness: 0.58,
+        roughness: 0.36,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
       }),
     [],
   )
   const ringMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: '#6e5538',
-        metalness: 0.94,
-        roughness: 0.32,
+        color: '#6d5438',
+        metalness: 0.72,
+        roughness: 0.34,
       }),
     [],
   )
@@ -60,8 +69,8 @@ export function Iris() {
     const mobile = state.size.width < 800
     const rootGroup = root.current
     if (!rootGroup) return
-    rootGroup.position.set(mobile ? 0 : 1.22, mobile ? 1.15 : 0.02, 0)
-    rootGroup.scale.setScalar(mobile ? 0.68 : 0.96)
+    rootGroup.position.set(mobile ? 0 : 1.05, mobile ? 0.95 : 0.02, 0)
+    rootGroup.scale.setScalar(mobile ? 0.58 : 0.86)
 
     const lambda = sceneState.reduced ? 14 : 2.6
     const chapter = sceneState.chapter
@@ -72,27 +81,27 @@ export function Iris() {
     }
 
     const ease = 1 - Math.pow(1 - intro.current, 3)
-    const introAperture = THREE.MathUtils.lerp(0.78, 0.07, ease)
+    const introAperture = THREE.MathUtils.lerp(0.72, 0.06, ease)
     const chapterTarget =
       chapter === 'hero'
         ? introAperture
         : chapter === 'mcp-guard'
-          ? 0.7
+          ? 0.62
           : chapter === 'fire-drill'
-            ? 0.18
+            ? 0.14
             : chapter === 'nummuss'
-              ? 0.42
-              : 0.12
+              ? 0.36
+              : 0.1
     const breathe =
       chapter === 'hero' && intro.current >= 1 && !sceneState.reduced
-        ? Math.sin(state.clock.elapsedTime * 0.7) * 0.012
+        ? Math.sin(state.clock.elapsedTime * 0.7) * 0.008
         : 0
     aperture.current = THREE.MathUtils.damp(aperture.current, chapterTarget + breathe, lambda, dt)
 
     pivots.current.forEach((pivot, i) => {
       if (!pivot) return
       const base = (i / BLADES) * Math.PI * 2
-      pivot.rotation.z = base + aperture.current * 1.2
+      pivot.rotation.z = base + aperture.current * 1.05
     })
 
     const refuse = chapter === 'fire-drill' ? 1 : 0
@@ -104,26 +113,26 @@ export function Iris() {
     const glassMesh = glass.current
     if (glassMesh) {
       const mat = glassMesh.material as THREE.MeshStandardMaterial
-      const goal = chapter === 'nummuss' ? 0.16 : 0
+      const goal = chapter === 'nummuss' ? 0.22 : 0
       mat.opacity = THREE.MathUtils.damp(mat.opacity, goal, lambda, dt)
       glassMesh.visible = mat.opacity > 0.02
     }
     if (glow.current) {
-      glow.current.intensity = 0.45 + aperture.current * 7.5
+      glow.current.intensity = 0.12 + aperture.current * 1.15
     }
   })
 
   return (
-    <group ref={root} rotation={[0.22, -0.48, 0.04]}>
-      <mesh position={[0, 0, -0.08]}>
-        <circleGeometry args={[1.28, 48]} />
-        <meshBasicMaterial color="#070605" />
+    <group ref={root} rotation={[0.18, -0.38, 0.02]}>
+      <mesh position={[0, 0, -0.16]}>
+        <circleGeometry args={[1.22, 64]} />
+        <meshStandardMaterial color="#100e0c" roughness={0.92} metalness={0.08} />
       </mesh>
-      <mesh position={[0, 0, -0.02]}>
-        <circleGeometry args={[0.2, 32]} />
-        <meshBasicMaterial color="#fff1dc" />
+      <mesh position={[0, 0, -0.12]}>
+        <circleGeometry args={[0.42, 48]} />
+        <meshStandardMaterial color="#2a1c12" emissive="#5c3418" emissiveIntensity={0.45} roughness={0.8} />
       </mesh>
-      <pointLight ref={glow} position={[0, 0, 0.35]} color="#ffd7a4" intensity={4} distance={6.5} />
+      <pointLight ref={glow} position={[0, 0, 0.2]} color="#e7c39a" intensity={0.4} distance={2.6} />
       {Array.from({ length: BLADES }, (_, i) => {
         const base = (i / BLADES) * Math.PI * 2
         return (
@@ -132,32 +141,53 @@ export function Iris() {
             ref={(node) => {
               pivots.current[i] = node
             }}
-            position={[Math.cos(base) * PIVOT, Math.sin(base) * PIVOT, 0.02]}
+            position={[Math.cos(base) * PIVOT, Math.sin(base) * PIVOT, i * 0.0032]}
           >
             <mesh geometry={bladeGeo} material={bladeMat} />
           </group>
         )
       })}
-      <mesh material={ringMat} rotation={[0, 0, 0]}>
-        <torusGeometry args={[1.58, 0.085, 16, 72]} />
+      <mesh position={[0, 0, 0.085]} material={ringMat}>
+        <ringGeometry args={[1.02, 1.7, 96]} />
       </mesh>
-      <mesh position={[0, 0, 0.07]}>
-        <torusGeometry args={[1.5, 0.018, 8, 64]} />
-        <meshStandardMaterial color="#d7c3a4" metalness={0.8} roughness={0.28} />
+      <mesh material={ringMat}>
+        <torusGeometry args={[1.56, 0.11, 20, 80]} />
       </mesh>
-      <mesh ref={shard} position={[0.42, 0.18, 0.24]} scale={0.001} rotation={[0.4, 0.2, 0.6]}>
-        <octahedronGeometry args={[0.09, 0]} />
-        <meshStandardMaterial color="#9a3b2b" emissive="#c4553a" emissiveIntensity={0.8} roughness={0.35} metalness={0.4} />
+      <mesh position={[0, 0, 0.055]}>
+        <torusGeometry args={[1.46, 0.02, 10, 72]} />
+        <meshStandardMaterial color="#d9c4a4" metalness={0.64} roughness={0.32} />
       </mesh>
-      <mesh ref={glass} position={[0, 0, 0.28]} visible={false}>
-        <circleGeometry args={[1.22, 48]} />
+      <mesh position={[0, 0, -0.07]}>
+        <torusGeometry args={[1.5, 0.045, 12, 64]} />
+        <meshStandardMaterial color="#3e3226" metalness={0.5} roughness={0.5} />
+      </mesh>
+      {Array.from({ length: 8 }, (_, i) => {
+        const angle = (i / 8) * Math.PI * 2
+        return (
+          <mesh
+            key={angle}
+            position={[Math.cos(angle) * 1.56, Math.sin(angle) * 1.56, 0.09]}
+            rotation={[Math.PI / 2, 0, 0]}
+          >
+            <cylinderGeometry args={[0.032, 0.032, 0.018, 6]} />
+            <meshStandardMaterial color="#4e3d2c" metalness={0.66} roughness={0.4} />
+          </mesh>
+        )
+      })}
+      <mesh ref={shard} position={[0.72, 0.28, 0.16]} scale={0.001} rotation={[0.5, 0.2, 0.4]}>
+        <octahedronGeometry args={[0.07, 0]} />
+        <meshStandardMaterial color="#8d3428" emissive="#a84832" emissiveIntensity={0.55} roughness={0.42} metalness={0.25} />
+      </mesh>
+      <mesh ref={glass} position={[0, 0, 0.2]} visible={false}>
+        <ringGeometry args={[0.72, 1.28, 64]} />
         <meshStandardMaterial
           color="#f4efe6"
           transparent
           opacity={0}
-          roughness={0.05}
-          metalness={0.05}
+          roughness={0.08}
+          metalness={0.04}
           depthWrite={false}
+          side={THREE.DoubleSide}
         />
       </mesh>
     </group>

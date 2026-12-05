@@ -166,7 +166,7 @@ html[data-view="recruiter"] .nav {
 .vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 70% 42%, transparent 20%, rgba(14, 13, 11, 0.45) 78%);
+  background: radial-gradient(ellipse at 72% 46%, transparent 28%, rgba(14, 13, 11, 0.28) 80%);
 }
 
 html[data-view="recruiter"] .webgl { display: none; }

@@ -23,7 +23,7 @@ export function Scene({ live }: Props) {
         camera={{ position: [0.04, 0.04, 4.55], fov: 32, near: 0.1, far: 30 }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping
-          gl.toneMappingExposure = 1.08
+          gl.toneMappingExposure = 1
         }}
       >
         <PerformanceMonitor

@@ -62,9 +62,9 @@ export function Experience() {
   return (
     <>
       <color attach="background" args={['#0e0d0b']} />
-      <hemisphereLight args={['#f4ecdf', '#221c16', 0.7]} />
-      <directionalLight position={[3.5, 4.2, 2.4]} intensity={2.5} color="#fff3e2" />
-      <directionalLight position={[-4, 1.2, -2]} intensity={0.35} color="#7f96a1" />
+      <hemisphereLight args={['#f4ecdf', '#1c1814', 0.48]} />
+      <directionalLight position={[2.4, 3.2, 4.4]} intensity={1.55} color="#fff6ec" />
+      <directionalLight position={[-3.4, 0.2, 1.6]} intensity={0.32} color="#8ea0a6" />
       <group ref={iris}>
         <Iris />
       </group>
