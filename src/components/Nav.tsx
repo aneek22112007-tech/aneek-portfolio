@@ -1,84 +1,94 @@
-import { useEffect, useState } from 'react'
-import { subscribeScene, sceneState } from '../scene/state'
+import { useState } from 'react'
+import { soundEngine } from '../utils/sound'
 
-const links = [
-  { id: 'work', href: '#mcp-guard', label: 'Work' },
-  { id: 'open-source', href: '#open-source', label: 'Open source' },
-  { id: 'skills', href: '#skills', label: 'Skills' },
-  { id: 'education', href: '#education', label: 'Education' },
-  { id: 'contact', href: '#contact', label: 'Contact' },
-]
-
-function sectionFor(chapter: string) {
-  if (['mcp-guard', 'fire-drill', 'nummuss', 'the-cut', 'cascade-sentinel', 'thirstcast'].includes(chapter)) {
-    return 'work'
-  }
-  if (['the-join', 'open-source', 'rl'].includes(chapter)) return 'open-source'
-  if (chapter === 'skills' || chapter === 'education' || chapter === 'contact') return chapter
-  return ''
-}
-
-type Props = {
+interface NavProps {
   recruiter: boolean
-  onToggle: () => void
+  onToggleRecruiter: () => void
+  menuOpen: boolean
+  onToggleMenu: () => void
 }
 
-export function Nav({ recruiter, onToggle }: Props) {
-  const [open, setOpen] = useState(false)
-  const [current, setCurrent] = useState('')
+export function Nav({ recruiter, onToggleRecruiter, menuOpen, onToggleMenu }: NavProps) {
+  const [soundOn, setSoundOn] = useState(false)
 
-  useEffect(() => subscribeScene(() => setCurrent(sectionFor(sceneState.chapter))), [])
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
-
-  const items = links.map((link) => (
-    <a
-      key={link.id}
-      href={link.href}
-      aria-current={current === link.id ? 'true' : undefined}
-      onClick={() => setOpen(false)}
-    >
-      {link.label}
-    </a>
-  ))
+  const handleSound = () => {
+    const next = soundEngine.toggle()
+    setSoundOn(next)
+    if (next) soundEngine.ping(640)
+  }
 
   return (
-    <header className="nav">
-      <a className="brand" href="#top">
-        Aneek Das
+    <header className="site-header">
+      <a href="#home" className="brand-lockup">
+        <span className="brand-copy" aria-hidden="true">
+          ©
+        </span>
+        <span className="brand-text">
+          <span className="brand-stack">
+            <span className="brand-row">
+              <span className="brand-muted">Code by</span>
+              <span>Aneek</span>
+            </span>
+            <span className="brand-row" aria-hidden="true">
+              <span>Aneek</span>
+              <span className="brand-muted">Das</span>
+            </span>
+          </span>
+        </span>
       </a>
-      <nav className="nav-links" aria-label="Sections">
-        {items}
+
+      <nav className="header-quick-links" aria-label="Primary">
+        <a href="#github">GitHub</a>
+        <a href="#skills">Skills</a>
+        <a href="#work">Works</a>
+        <a href="#archive">All Projects</a>
+        <a href="#contact">Contact</a>
       </nav>
-      <div className="nav-actions">
+
+      <div className="header-actions">
         <button
           type="button"
-          className="recruiter"
-          aria-pressed={recruiter}
-          onClick={onToggle}
+          className={`sound-btn${soundOn ? ' sound-btn--on' : ''}`}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? 'Sound On' : 'Sound'}
+          onClick={handleSound}
         >
-          {recruiter ? '3D mode' : 'Recruiter mode'}
+          <span className="sound-btn__label">{soundOn ? 'Sound On' : 'Sound'}</span>
+          <span className="sound-btn__bars" aria-hidden="true">
+            <span className="sound-btn__bar" />
+            <span className="sound-btn__bar" />
+            <span className="sound-btn__bar" />
+            <span className="sound-btn__bar" />
+          </span>
         </button>
+
         <button
           type="button"
-          className="menu-toggle"
-          aria-expanded={open}
-          aria-controls="menu-panel"
-          onClick={() => setOpen((value) => !value)}
+          className={`mode-pill${recruiter ? ' mode-pill--active' : ''}`}
+          aria-pressed={recruiter}
+          onClick={() => {
+            soundEngine.ping(520)
+            onToggleRecruiter()
+          }}
         >
-          Menu
+          {recruiter ? '3D Scene' : 'Recruiter 2D'}
+        </button>
+
+        <button
+          type="button"
+          className={`burger-btn${menuOpen ? ' burger-btn--active' : ''}`}
+          aria-label={menuOpen ? 'Close navigation drawer' : 'Open navigation drawer'}
+          aria-expanded={menuOpen}
+          aria-controls="site-drawer"
+          onClick={() => {
+            soundEngine.ping(680)
+            onToggleMenu()
+          }}
+        >
+          <span className="burger-btn__line" />
+          <span className="burger-btn__line" />
         </button>
       </div>
-      <nav id="menu-panel" className="menu-panel" data-open={open} aria-label="Sections">
-        {items}
-      </nav>
     </header>
   )
 }

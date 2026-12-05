@@ -4,14 +4,15 @@ import * as THREE from 'three'
 import { Experience } from './Experience'
 import { sceneState } from './state'
 
-type Props = {
+interface SceneProps {
   live: boolean
+  onProjectClick: (id: string) => void
 }
 
-export function Scene({ live }: Props) {
+export function Scene({ live, onProjectClick }: SceneProps) {
   const initialQuality = sceneState.quality
   return (
-    <div className="webgl" aria-hidden="true">
+    <div className="webgl-layer" aria-hidden="true">
       <Canvas
         dpr={initialQuality ? [1, 1.5] : 1}
         frameloop={live ? 'always' : 'never'}
@@ -20,22 +21,22 @@ export function Scene({ live }: Props) {
           alpha: false,
           powerPreference: 'high-performance',
         }}
-        camera={{ position: [0.04, 0.04, 4.55], fov: 32, near: 0.1, far: 30 }}
+        camera={{ position: [0, 0.15, 5.2], fov: 44, near: 0.1, far: 80 }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping
-          gl.toneMappingExposure = 1
+          gl.toneMappingExposure = 1.08
         }}
       >
         <PerformanceMonitor
-          ms={300}
+          ms={280}
           flipflops={2}
           onDecline={() => {
             sceneState.quality = 0
           }}
         />
-        <Experience />
+        <Experience onProjectClick={onProjectClick} />
       </Canvas>
-      <div className="vignette" />
+      <div className="webgl-vignette" />
     </div>
   )
 }

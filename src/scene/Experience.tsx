@@ -1,79 +1,106 @@
-import { useRef } from 'react'
+import { Suspense, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Cut } from './Cut'
-import { Iris } from './Iris'
-import { Join } from './Join'
+import { GatewayCore } from './GatewayCore'
+import { ParallelDag } from './ParallelDag'
+import { CORRIDOR_START_Z, CORRIDOR_STEP_Z, CORRIDOR_Y, SignalCorridor } from './SignalCorridor'
+import { EXHIBITS } from '../data/portfolioData'
 import { sceneState } from './state'
 
-const poses = {
-  iris: { p: new THREE.Vector3(0.04, 0.04, 4.55), t: new THREE.Vector3(0.72, 0.0, 0) },
-  cut: { p: new THREE.Vector3(0.2, 0.78, 3.45), t: new THREE.Vector3(0.2, -0.02, 0) },
-  join: { p: new THREE.Vector3(-0.25, 0.32, 3.85), t: new THREE.Vector3(0.35, 0.02, 0) },
+function computeCameraTarget(targetPos: THREE.Vector3, targetLook: THREE.Vector3) {
+  const p = THREE.MathUtils.clamp(sceneState.scrollProgress, 0, 1)
+  const cp = sceneState.corridorProgress
+
+  // Inside the 3D Signal Corridor (#work): glide directly down the screen lane
+  if (sceneState.act === 'corridor' || (cp > 0.001 && cp < 0.999)) {
+    const idx = cp * Math.max(EXHIBITS.length - 1, 1)
+    const activeIdx = Math.round(idx)
+    const side = activeIdx % 2 === 0 ? -1 : 1
+    const zScreen = CORRIDOR_START_Z - idx * CORRIDOR_STEP_Z
+    const camX = side * (sceneState.isMobile ? 0.08 : 0.28)
+    targetPos.set(camX, CORRIDOR_Y + 0.24, zScreen + (sceneState.isMobile ? 6.6 : 5.75))
+    targetLook.set(side * (sceneState.isMobile ? 0.15 : 0.42), CORRIDOR_Y + 0.14, zScreen)
+    return
+  }
+
+  // Before corridor (Hero -> About -> GitHub -> Skills -> Interlude)
+  if (sceneState.act === 'hero' || p < 0.14) {
+    const t = THREE.MathUtils.smoothstep(p / 0.14, 0, 1)
+    targetPos.set(
+      THREE.MathUtils.lerp(0.0, -0.75, t),
+      THREE.MathUtils.lerp(0.15, 0.35, t),
+      THREE.MathUtils.lerp(5.2, 4.0, t),
+    )
+    targetLook.set(THREE.MathUtils.lerp(0.55, 0.7, t), 0.0, 0.0)
+    return
+  }
+
+  if (sceneState.act === 'about' || sceneState.act === 'github' || sceneState.act === 'skills' || p < 0.34) {
+    const t = THREE.MathUtils.smoothstep((p - 0.14) / 0.2, 0, 1)
+    targetPos.set(
+      THREE.MathUtils.lerp(-0.75, 0.25, t),
+      THREE.MathUtils.lerp(0.35, -6.5, t),
+      THREE.MathUtils.lerp(4.0, -6.2, t),
+    )
+    targetLook.set(0.0, THREE.MathUtils.lerp(0.0, -7.2, t), THREE.MathUtils.lerp(0.0, -13.0, t))
+    return
+  }
+
+  if (sceneState.act === 'interlude' || cp <= 0.001) {
+    targetPos.set(0.0, CORRIDOR_Y + 0.4, CORRIDOR_START_Z + 5.2)
+    targetLook.set(-0.55, CORRIDOR_Y + 0.15, CORRIDOR_START_Z)
+    return
+  }
+
+  // Archive & Footer after corridor
+  const endZ = CORRIDOR_START_Z - (EXHIBITS.length - 1) * CORRIDOR_STEP_Z
+  targetPos.set(0.0, CORRIDOR_Y + 1.4, endZ - 2.5)
+  targetLook.set(0.0, CORRIDOR_Y + 0.4, endZ - 14.0)
 }
 
-export function Experience() {
-  const iris = useRef<THREE.Group>(null)
-  const cut = useRef<THREE.Group>(null)
-  const join = useRef<THREE.Group>(null)
-  const shown = useRef({ iris: 1, cut: 0, join: 0 })
-  const look = useRef(new THREE.Vector3(0.72, 0, 0))
-  const camera = useThree((state) => state.camera)
-  const gl = useThree((state) => state.gl)
+export function Experience({ onProjectClick }: { onProjectClick: (id: string) => void }) {
+  const camera = useThree((s) => s.camera)
+  const gl = useThree((s) => s.gl)
+  const desiredPos = useMemo(() => new THREE.Vector3(), [])
+  const desiredLook = useMemo(() => new THREE.Vector3(), [])
+  const smoothLook = useRef(new THREE.Vector3(0.55, 0, 0))
 
   useFrame((_, dt) => {
-    const lambda = sceneState.reduced ? 18 : 2.5
-    const mode = sceneState.mode === 'idle' ? null : sceneState.mode
-    if (mode) {
-      shown.current.iris = THREE.MathUtils.damp(shown.current.iris, mode === 'iris' ? 1 : 0, lambda, dt)
-      shown.current.cut = THREE.MathUtils.damp(shown.current.cut, mode === 'cut' ? 1 : 0, lambda, dt)
-      shown.current.join = THREE.MathUtils.damp(shown.current.join, mode === 'join' ? 1 : 0, lambda, dt)
+    const lambda = sceneState.reduced ? 20 : 4.8
+    computeCameraTarget(desiredPos, desiredLook)
+
+    const pxOffset = sceneState.reduced ? 0 : sceneState.pointerX * (sceneState.isMobile ? 0.06 : 0.18)
+    const pyOffset = sceneState.reduced ? 0 : sceneState.pointerY * (sceneState.isMobile ? 0.04 : 0.12)
+
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, desiredPos.x + pxOffset, lambda, dt)
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, desiredPos.y + pyOffset, lambda, dt)
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, desiredPos.z, lambda, dt)
+
+    smoothLook.current.x = THREE.MathUtils.damp(smoothLook.current.x, desiredLook.x, lambda, dt)
+    smoothLook.current.y = THREE.MathUtils.damp(smoothLook.current.y, desiredLook.y, lambda, dt)
+    smoothLook.current.z = THREE.MathUtils.damp(smoothLook.current.z, desiredLook.z, lambda, dt)
+    camera.lookAt(smoothLook.current)
+
+    const targetDpr = sceneState.quality === 0 ? 1 : Math.min(window.devicePixelRatio || 1, sceneState.isMobile ? 1.25 : 1.5)
+    if (Math.abs(gl.getPixelRatio() - targetDpr) > 0.05) {
+      gl.setPixelRatio(targetDpr)
     }
-
-    const weights = shown.current
-    const leader =
-      weights.cut >= weights.iris && weights.cut >= weights.join
-        ? 'cut'
-        : weights.join >= weights.iris && weights.join >= weights.cut
-          ? 'join'
-          : 'iris'
-
-    if (iris.current) iris.current.visible = leader === 'iris'
-    if (cut.current) cut.current.visible = leader === 'cut'
-    if (join.current) join.current.visible = leader === 'join'
-
-    const pose = poses[leader]
-    const mobile = window.innerWidth < 800
-    const px = mobile ? pose.p.x * 0.15 : pose.p.x
-    const py = mobile ? pose.p.y + 0.18 : pose.p.y
-    const pz = mobile ? pose.p.z * 1.05 : pose.p.z
-    const tx = mobile ? pose.t.x * 0.12 : pose.t.x
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, px, lambda, dt)
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, py, lambda, dt)
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, pz, lambda, dt)
-    look.current.x = THREE.MathUtils.damp(look.current.x, tx, lambda, dt)
-    look.current.y = THREE.MathUtils.damp(look.current.y, pose.t.y, lambda, dt)
-    camera.lookAt(look.current)
-
-    const cap = sceneState.quality === 0 ? 1 : Math.min(window.devicePixelRatio, 1.5)
-    if (Math.abs(gl.getPixelRatio() - cap) > 0.05) gl.setPixelRatio(cap)
   })
 
   return (
     <>
-      <color attach="background" args={['#0e0d0b']} />
-      <hemisphereLight args={['#f4ecdf', '#1c1814', 0.48]} />
-      <directionalLight position={[2.4, 3.2, 4.4]} intensity={1.55} color="#fff6ec" />
-      <directionalLight position={[-3.4, 0.2, 1.6]} intensity={0.32} color="#8ea0a6" />
-      <group ref={iris}>
-        <Iris />
-      </group>
-      <group ref={cut} visible={false}>
-        <Cut />
-      </group>
-      <group ref={join} visible={false}>
-        <Join />
-      </group>
+      <color attach="background" args={['#02030a']} />
+      <fog attach="fog" args={['#02030a', 14, 52]} />
+      <hemisphereLight args={['#b8d0ff', '#0c1020', 0.92]} />
+      <directionalLight position={[4.5, 5.5, 6.5]} intensity={2.1} color="#eef6ff" />
+      <directionalLight position={[-5, 2.5, 3]} intensity={1.15} color="#6b5cff" />
+      <directionalLight position={[2, -3, 4]} intensity={0.85} color="#38e8ff" />
+
+      <Suspense fallback={null}>
+        <GatewayCore />
+      </Suspense>
+      <ParallelDag />
+      <SignalCorridor onProjectClick={onProjectClick} />
     </>
   )
 }

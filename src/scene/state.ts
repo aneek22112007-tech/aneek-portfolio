@@ -1,26 +1,48 @@
-import type { SceneMode } from '../content'
+export type ActId =
+  | 'hero'
+  | 'about'
+  | 'github'
+  | 'skills'
+  | 'interlude'
+  | 'corridor'
+  | 'archive'
+  | 'contact'
 
-export const sceneState = {
-  mode: 'iris' as SceneMode,
-  chapter: 'hero',
-  reduced: false,
+export interface SceneState {
+  act: ActId
+  scrollProgress: number
+  corridorProgress: number
+  activeExhibit: number
+  hoveredExhibit: number | null
+  pointerX: number
+  pointerY: number
+  quality: 0 | 1
+  reduced: boolean
+  isMobile: boolean
+}
+
+export const sceneState: SceneState = {
+  act: 'hero',
+  scrollProgress: 0,
+  corridorProgress: 0,
+  activeExhibit: 0,
+  hoveredExhibit: null,
+  pointerX: 0,
+  pointerY: 0,
   quality: 1,
+  reduced: false,
+  isMobile: false,
 }
 
 const listeners = new Set<() => void>()
 
-export function subscribeScene(listener: () => void) {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
+export function notifyScene() {
+  listeners.forEach((fn) => fn())
 }
 
-export function setScene(mode: SceneMode, chapter: string) {
-  if (sceneState.mode === mode && sceneState.chapter === chapter) return false
-  sceneState.mode = mode
-  sceneState.chapter = chapter
-  document.documentElement.dataset.scene = mode
-  listeners.forEach((listener) => listener())
-  return true
+export function subscribeScene(fn: () => void): () => void {
+  listeners.add(fn)
+  return () => {
+    listeners.delete(fn)
+  }
 }
