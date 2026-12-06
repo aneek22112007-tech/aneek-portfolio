@@ -10,7 +10,7 @@
     />
     <link rel="canonical" href="https://aneek22112007-tech.github.io/aneek-portfolio/" />
     <meta name="theme-color" content="#02030a" />
-    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Aneek Das — AI Engineer | Agentic Systems" />
     <meta
@@ -33,7 +33,7 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Aneek Das",
-        "jobTitle": "AI Engineer",
+        "jobTitle": "AI Engineer | Agentic Systems | Backend & Cloud Engineering",
         "email": "mailto:aneek22112007@gmail.com",
         "url": "https://aneek22112007-tech.github.io/aneek-portfolio/",
         "homeLocation": { "@type": "Place", "name": "Bengaluru, India" },
@@ -43,42 +43,721 @@
         ]
       }
     </script>
-    <style>
-      html, body { margin: 0; background: #02030a; color: #f3f6ff; }
-      #boot {
-        position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
-        background: #010207; font-family: "Avenir Next", system-ui, sans-serif;
-      }
-      .boot-inner { text-align: center; }
-      .boot-kicker { letter-spacing: 0.2em; text-transform: uppercase; font-size: 12px; color: #a6b2d0; margin: 0 0 8px; }
-      .boot-name { margin: 0; font-size: clamp(2.6rem, 8vw, 5.5rem); font-weight: 800; letter-spacing: 0.04em; }
-    </style>
+
+    <!-- Fonts: Space Grotesk, Inter, JetBrains Mono (Google Fonts, OFL, font-display: swap) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./assets/css/style.css" />
+    <script>
+      document.documentElement.classList.add('has-js');
+    </script>
   </head>
   <body>
-    <div id="boot" role="status" aria-live="polite">
-      <div class="boot-inner">
-        <p class="boot-kicker">BENGALURU · AI &amp; AGENTIC SYSTEMS</p>
-        <p class="boot-name">ANEEK DAS</p>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Thin scroll-progress indicator -->
+    <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Subtle optional desktop pointer ring (never hides system cursor) -->
+    <div id="cursor-ring" class="cursor-ring" aria-hidden="true"></div>
+
+    <!-- Lightweight procedural background stage -->
+    <div id="bg-stage" class="bg-stage" aria-hidden="true">
+      <div class="bg-blob bg-blob--indigo" data-parallax="0.18"></div>
+      <div class="bg-blob bg-blob--cyan" data-parallax="-0.14"></div>
+      <div class="bg-blob bg-blob--violet" data-parallax="0.12"></div>
+      <canvas id="agent-network"></canvas>
+      <div class="bg-noise"></div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <!-- Fast, non-blocking fade curtain (< 900ms, bypassed if JS disabled or reduced-motion) -->
+    <div id="preloader" class="preloader" aria-hidden="true">
+      <div class="preloader__inner">
+        <span class="preloader__mark mono">ANEEK DAS // AI LAB</span>
+        <div class="preloader__bar">
+          <span class="preloader__fill"></span>
+        </div>
       </div>
     </div>
-    <div id="root"></div>
-    <noscript>
-      <article style="max-width:44rem;margin:0 auto;padding:3rem 1.25rem;background:#f4f6fb;color:#0b0e18;">
-        <h1>Aneek Das</h1>
-        <p>AI Engineer — AI Engineering | Agentic Systems | Backend &amp; Cloud Engineering · Bengaluru, India</p>
-        <p><a href="mailto:aneek22112007@gmail.com">aneek22112007@gmail.com</a> · <a href="https://github.com/aneek22112007-tech">GitHub</a> · <a href="https://www.linkedin.com/in/aneek-das-97a468332/">LinkedIn</a></p>
-        <h2>Projects</h2>
-        <ul>
-          <li><a href="https://github.com/aneek22112007-tech/mcp-a2a-secure">MCP Guard</a> — Fail-closed MCP tool gateway (OJT 2026).</li>
-          <li><a href="https://github.com/aneek22112007-tech/fire-drill">Fire Drill</a> — Human oversight chaos engineering, caught 5/12 canaries (Flip the Switch, Nov 2026).</li>
-          <li><a href="https://github.com/aneek22112007-tech/cascade-sentinel">Cascade Sentinel</a> — Multi-agent climate-cascade system on FalkorDB with 11 MCP tools.</li>
-          <li><a href="https://github.com/aneek22112007-tech/nummuss">Nummuss</a> — Simulation-only twin-agent trading safety with AWS Bedrock Guardrails.</li>
-          <li><a href="https://github.com/aneek22112007-tech/thirstcast">ThirstCast</a> — Water-demand nowcasting + English/Hindi AI assistant.</li>
-          <li>LegalArgue RL, SocraticRL, InboxZeroEnv — RL environments trained with GRPO / OpenEnv.</li>
-        </ul>
-        <p><a href="/aneek-portfolio/aneek-das-resume.pdf">Download resume PDF</a></p>
-      </article>
-    </noscript>
-    <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Sticky minimal header: hides on scroll down, shows on scroll up -->
+    <header id="site-header" class="site-header">
+      <div class="header-inner">
+        <a href="#hero" class="brand" data-scroll-to="#hero">
+          <span class="brand__dot" aria-hidden="true"></span>
+          <span>Aneek Das</span>
+        </a>
+
+        <nav class="nav-desktop" aria-label="Primary">
+          <a href="#about" data-scroll-to="#about">About</a>
+          <a href="#projects" data-scroll-to="#projects">Projects</a>
+          <a href="#skills" data-scroll-to="#skills">Skills</a>
+          <a href="#open-source" data-scroll-to="#open-source">Open Source</a>
+          <a href="#contact" data-scroll-to="#contact">Contact</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="btn btn--sm btn--ghost" href="./aneek-das-resume.pdf" download>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Resume</span>
+          </a>
+
+          <button
+            type="button"
+            id="menu-toggle"
+            class="menu-toggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Accessible mobile navigation drawer -->
+    <dialog id="mobile-nav" class="mobile-drawer" aria-label="Mobile navigation" closedby="any">
+      <div class="mobile-drawer__panel">
+        <div class="mobile-drawer__head">
+          <span class="mono">Navigation</span>
+          <button
+            type="button"
+            id="menu-close"
+            class="icon-btn"
+            aria-label="Close navigation menu"
+            autofocus
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <nav aria-label="Mobile sections">
+          <ul class="mobile-drawer__links">
+            <li><a href="#about" data-scroll-to="#about">About</a></li>
+            <li><a href="#projects" data-scroll-to="#projects">Projects</a></li>
+            <li><a href="#skills" data-scroll-to="#skills">Skills</a></li>
+            <li><a href="#open-source" data-scroll-to="#open-source">Open Source</a></li>
+            <li><a href="#contact" data-scroll-to="#contact">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="mobile-drawer__foot">
+          <a class="btn btn--primary" href="./aneek-das-resume.pdf" download>Download Resume</a>
+          <div class="mobile-drawer__socials">
+            <a href="https://github.com/aneek22112007-tech" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/aneek-das-97a468332/" target="_blank" rel="noreferrer">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <main id="main">
+      <!-- 1. HERO -->
+      <section id="hero" class="section hero">
+        <div class="container hero__wrap">
+          <p class="hero__kicker mono">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Bengaluru, India</span>
+          </p>
+
+          <h1 class="hero__title">
+            <span class="hero-line"><span>Aneek Das</span></span>
+          </h1>
+
+          <p class="hero__role">
+            AI Engineer <span class="sep" aria-hidden="true">|</span> Agentic Systems
+            <span class="sep" aria-hidden="true">|</span> Backend &amp; Cloud Engineering
+          </p>
+
+          <p class="hero__value">
+            Building fail-closed MCP tool gateways, AI oversight chaos tests, climate response graph
+            agents, RL environments, and C++20/WasmEdge systems.
+          </p>
+
+          <div class="hero__ctas">
+            <a href="#projects" class="btn btn--primary magnetic" data-scroll-to="#projects">
+              <span>View Projects</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <polyline points="19 12 12 19 5 12" />
+              </svg>
+            </a>
+
+            <a href="./aneek-das-resume.pdf" class="btn btn--secondary magnetic" download>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Download Resume</span>
+            </a>
+
+            <a href="#contact" class="btn btn--ghost" data-scroll-to="#contact">
+              <span>Contact</span>
+            </a>
+          </div>
+
+          <ul class="hero__socials" aria-label="Social links">
+            <li>
+              <a
+                href="https://github.com/aneek22112007-tech"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Aneek Das on GitHub"
+              >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                  <path d="M9 18c-4.51 2-5-2-7-2" />
+                </svg>
+                <span>GitHub</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.linkedin.com/in/aneek-das-97a468332/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Aneek Das on LinkedIn"
+              >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                  <rect width="4" height="12" x="2" y="9" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+                <span>LinkedIn</span>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:aneek22112007@gmail.com" aria-label="Email Aneek Das">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span>aneek22112007@gmail.com</span>
+              </a>
+            </li>
+          </ul>
+          <!-- TODO(aneek): Add a real portrait photo (WebP/AVIF under 200 KB) here if desired -->
+        </div>
+      </section>
+
+      <!-- 2. ABOUT -->
+      <section id="about" class="section reveal-section">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker mono">01 // About</p>
+            <h2 class="section-title">Systems-first AI engineering.</h2>
+          </div>
+
+          <div class="glass-card about-card">
+            <p>
+              I am an AI Engineer in Bengaluru, India, working across agentic systems, backend
+              architecture, and cloud engineering. My work focuses on fail-closed MCP tool gateways
+              and chaos engineering for AI oversight so autonomous tool execution remains
+              auditable and verifiable under failure. Alongside AI safety, I build multi-agent
+              climate response graph systems, water-demand nowcasting tools, and RL environments
+              trained with GRPO and OpenEnv. In open source, I contribute to C++20 parallel
+              computing in HPX and WebAssembly runtime security in WasmEdge.
+            </p>
+            <!-- TODO(aneek): Add education or background milestones here if you want them displayed -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PROJECTS -->
+      <section id="projects" class="section reveal-section">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker mono">02 // Selected Projects</p>
+            <h2 class="section-title">Flagship agentic, climate &amp; RL builds.</h2>
+            <p class="section-lead">
+              Top three architectures scroll horizontally on desktop and stack vertically on mobile.
+            </p>
+          </div>
+        </div>
+
+        <!-- Pinned horizontal showcase on >= 1024px; stacked cleanly on mobile -->
+        <div id="projects-pin" class="projects-showcase">
+          <div id="projects-track" class="projects-track">
+            <!-- 1. MCP Guard -->
+            <article class="glass-card project-card spotlight-card">
+              <div class="project-card__meta">
+                <span class="mono accent-text">01 · OJT 2026</span>
+                <span class="badge">Fail-Closed Gateway</span>
+              </div>
+              <h3>MCP Guard</h3>
+              <p class="project-card__problem">
+                Problem: Unrestricted MCP tool calls expose agent workflows to over-scoped keys,
+                tool poisoning, and unlogged side effects.
+              </p>
+              <p class="project-card__approach">
+                Built a fail-closed MCP tool gateway enforcing per-key scopes and audit-first
+                execution before any tool runs. Integrates tool-poisoning detection, a live audit
+                feed, and an isolated Docker execution sandbox.
+              </p>
+              <ul class="tag-list" aria-label="Tech stack">
+                <li>Python</li>
+                <li>FastAPI</li>
+                <li>MCP</li>
+                <li>Docker</li>
+                <li>LangGraph</li>
+                <li>React</li>
+              </ul>
+              <div class="project-card__links">
+                <a
+                  class="btn btn--sm btn--secondary"
+                  href="https://github.com/aneek22112007-tech/mcp-a2a-secure"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Code</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
+                <!-- TODO(aneek): Add live demo URL and verified latency/block metrics for MCP Guard if available -->
+              </div>
+            </article>
+
+            <!-- 2. Fire Drill -->
+            <article class="glass-card project-card spotlight-card">
+              <div class="project-card__meta">
+                <span class="mono accent-text">02 · Flip the Switch, Nov 2026</span>
+                <span class="badge badge--highlight">5/12 canaries caught</span>
+              </div>
+              <h3>Fire Drill</h3>
+              <p class="project-card__problem">
+                Problem: Human-in-the-loop AI approval queues suffer rubber-stamping when reviewers
+                rarely encounter realistic edge-case flaws.
+              </p>
+              <p class="project-card__approach">
+                Designed a human-oversight chaos engineering harness that injects safe canary flaws
+                into live AI approval streams. Measures reviewer catch rates empirically—catching
+                5/12 canaries in a recorded run.
+              </p>
+              <ul class="tag-list" aria-label="Tech stack">
+                <li>Python</li>
+                <li>AI Oversight</li>
+                <li>Chaos Engineering</li>
+              </ul>
+              <div class="project-card__links">
+                <a
+                  class="btn btn--sm btn--secondary"
+                  href="https://github.com/aneek22112007-tech/fire-drill"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Code</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
+                <!-- TODO(aneek): Add live demo URL for Fire Drill if deployed -->
+              </div>
+            </article>
+
+            <!-- 3. Cascade Sentinel -->
+            <article class="glass-card project-card spotlight-card">
+              <div class="project-card__meta">
+                <span class="mono accent-text">03 · Graph Hacks, Oct 2026</span>
+                <span class="badge badge--highlight">11 MCP tools</span>
+              </div>
+              <h3>Cascade Sentinel</h3>
+              <p class="project-card__problem">
+                Problem: Compounding climate disruptions span disconnected datasets that single-pass
+                prompts fail to trace across causal chains.
+              </p>
+              <p class="project-card__approach">
+                Engineered a multi-agent climate-cascade response system backed by a FalkorDB graph
+                database. Coordinates 11 MCP tools to traverse upstream risks and structured
+                response pathways.
+              </p>
+              <ul class="tag-list" aria-label="Tech stack">
+                <li>Python</li>
+                <li>FalkorDB</li>
+                <li>MCP</li>
+                <li>Multi-Agent</li>
+              </ul>
+              <div class="project-card__links">
+                <a
+                  class="btn btn--sm btn--secondary"
+                  href="https://github.com/aneek22112007-tech/cascade-sentinel"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Code</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
+                <!-- TODO(aneek): Add verified live demo URL for Cascade Sentinel if active -->
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Remaining projects (always clean responsive grid) -->
+        <div class="container">
+          <div class="projects-grid">
+            <!-- 4. Nummuss -->
+            <article class="glass-card project-card spotlight-card">
+              <div class="project-card__meta">
+                <span class="mono accent-text">04 · 2026</span>
+                <span class="badge">Simulation Only</span>
+              </div>
+              <h3>Nummuss</h3>
+              <p class="project-card__problem">
+                Problem: Autonomous trading agents risk policy breaches and unintended order actions
+                without hard guardrail boundaries.
+              </p>
+              <p class="project-card__approach">
+                Built a simulation-only twin-agent trading safety experiment enforced by AWS Bedrock
+                Guardrails. Runs on serverless AWS infrastructure so strategy evaluation stays
+                strictly isolated from live capital.
+              </p>
+              <ul class="tag-list" aria-label="Tech stack">
+                <li>AWS Bedrock Guardrails</li>
+                <li>AWS Lambda</li>
+                <li>DynamoDB</li>
+                <li>Python</li>
+              </ul>
+              <div class="project-card__links">
+                <a
+                  class="btn btn--sm btn--secondary"
+                  href="https://github.com/aneek22112007-tech/nummuss"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Code</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
+                <!-- TODO(aneek): Add architecture notes or demo URL for Nummuss if available -->
+              </div>
+            </article>
+
+            <!-- 5. ThirstCast -->
+            <article class="glass-card project-card spotlight-card">
+              <div class="project-card__meta">
+                <span class="mono accent-text">05 · Environmental Hacks, Oct 2026</span>
+                <span class="badge">EN / HI Assistant</span>
+              </div>
+              <h3>ThirstCast</h3>
+              <p class="project-card__problem">
+                Problem: Farms and lake managers lack localized early signals for sudden
+                evaporative stress and water-demand spikes.
+              </p>
+              <p class="project-card__approach">
+                Detects emerging thirstwaves and estimates water demand across farms and lakes,
+                paired with a bilingual English and Hindi AI assistant for accessible field
+                guidance.
+              </p>
+              <ul class="tag-list" aria-label="Tech stack">
+                <li>Python</li>
+                <li>TypeScript</li>
+                <li>Water Nowcasting</li>
+                <li>Bilingual AI</li>
+              </ul>
+              <div class="project-card__links">
+                <a
+                  class="btn btn--sm btn--secondary"
+                  href="https://github.com/aneek22112007-tech/thirstcast"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Code</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
+                <a
+                  class="btn btn--sm btn--primary"
+                  href="https://main.d2hlw69ycq26ka.amplifyapp.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Live Demo</span>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
+              </div>
+            </article>
+
+            <!-- 6. RL Environments (grouped into ONE card) -->
+            <article class="glass-card project-card spotlight-card">
+              <div class="project-card__meta">
+                <span class="mono accent-text">06 · RL Post-Training</span>
+                <span class="badge">GRPO / OpenEnv</span>
+              </div>
+              <h3>RL Environments</h3>
+              <p class="project-card__problem">
+                Problem: Domain agents need verifiable multi-step reward environments rather than
+                static prompt-only evaluation.
+              </p>
+              <p class="project-card__approach">
+                Developed LegalArgue RL, SocraticRL, and InboxZeroEnv—three specialized
+                reinforcement-learning environments trained with Group Relative Policy Optimization
+                (GRPO) and OpenEnv.
+              </p>
+              <ul class="tag-list" aria-label="Tech stack">
+                <li>GRPO</li>
+                <li>OpenEnv</li>
+                <li>LegalArgue RL</li>
+                <li>SocraticRL</li>
+                <li>InboxZeroEnv</li>
+              </ul>
+              <div class="project-card__links">
+                <!-- TODO(aneek): Add public repository and demo links plus evaluation metrics for LegalArgue RL, SocraticRL, and InboxZeroEnv -->
+                <span class="mono muted-note">Private / In Progress</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SKILLS -->
+      <section id="skills" class="section reveal-section">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker mono">03 // Skills</p>
+            <h2 class="section-title">Stack across agents, cloud &amp; systems.</h2>
+          </div>
+
+          <div class="skills-groups">
+            <div class="glass-card skill-group">
+              <h3 class="mono">AI &amp; Agents</h3>
+              <ul class="chip-list">
+                <li>MCP</li>
+                <li>LangGraph</li>
+                <li>Multi-Agent Systems</li>
+                <li>GRPO / RL</li>
+                <li>OpenEnv</li>
+                <li>AWS Bedrock Guardrails</li>
+              </ul>
+            </div>
+
+            <div class="glass-card skill-group">
+              <h3 class="mono">Backend</h3>
+              <ul class="chip-list">
+                <li>FastAPI</li>
+                <li>FalkorDB</li>
+                <li>Audit-First Gateways</li>
+                <li>Chaos Engineering</li>
+              </ul>
+            </div>
+
+            <div class="glass-card skill-group">
+              <h3 class="mono">Cloud</h3>
+              <ul class="chip-list">
+                <li>AWS Lambda</li>
+                <li>DynamoDB</li>
+                <li>AWS Bedrock</li>
+                <li>Docker</li>
+              </ul>
+            </div>
+
+            <div class="glass-card skill-group">
+              <h3 class="mono">Languages</h3>
+              <ul class="chip-list">
+                <li>Python</li>
+                <li>C++20</li>
+                <li>Go</li>
+                <li>TypeScript</li>
+              </ul>
+            </div>
+
+            <div class="glass-card skill-group">
+              <h3 class="mono">Tools &amp; Runtimes</h3>
+              <ul class="chip-list">
+                <li>HPX</li>
+                <li>WasmEdge</li>
+                <li>React</li>
+                <li>Git / GitHub</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. OPEN SOURCE & EXPERIENCE -->
+      <section id="open-source" class="section reveal-section">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker mono">04 // Open Source &amp; Experience</p>
+            <h2 class="section-title">Upstream systems &amp; live GitHub activity.</h2>
+          </div>
+
+          <div class="oss-grid">
+            <article class="glass-card oss-card">
+              <div class="oss-card__head">
+                <div>
+                  <span class="mono accent-text">C++20 Parallel Computing</span>
+                  <h3>HPX (TheHPXProject/hpx)</h3>
+                </div>
+                <a
+                  href="https://github.com/TheHPXProject/hpx/pulls?q=author%3Aaneek22112007-tech+is%3Amerged"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="btn btn--sm btn--ghost"
+                >
+                  All Merged PRs ↗
+                </a>
+              </div>
+              <ul class="pr-list">
+                <li>
+                  <a href="https://github.com/TheHPXProject/hpx/pull/8050" target="_blank" rel="noreferrer" class="mono">#8050 ↗</a>
+                  <span>collectives: detach the global barrier after all shutdown functions</span>
+                </li>
+                <li>
+                  <a href="https://github.com/TheHPXProject/hpx/pull/7965" target="_blank" rel="noreferrer" class="mono">#7965 ↗</a>
+                  <span>parcelset: report rescheduled put_parcel failures through the write handler</span>
+                </li>
+                <li>
+                  <a href="https://github.com/TheHPXProject/hpx/pull/7902" target="_blank" rel="noreferrer" class="mono">#7902 ↗</a>
+                  <span>synchronization: return pred() when condition_variable_any wait observes stop</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="glass-card oss-card">
+              <div class="oss-card__head">
+                <div>
+                  <span class="mono accent-text">WebAssembly Runtime</span>
+                  <h3>WasmEdge (WasmEdge/WasmEdge)</h3>
+                </div>
+                <a
+                  href="https://github.com/WasmEdge/WasmEdge/pull/5483"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="btn btn--sm btn--ghost"
+                >
+                  PR #5483 ↗
+                </a>
+              </div>
+              <p class="oss-desc">
+                Merged PR #5483 implementing post-quantum ML-KEM keypair reconstruction inside the
+                WasmEdge runtime (<code>wasi_crypto</code>).
+              </p>
+
+              <div class="gh-live-box">
+                <div class="gh-live-box__head">
+                  <span class="mono">
+                    <span id="gh-live-dot" class="status-dot" aria-hidden="true"></span>
+                    <span id="gh-live-status">GitHub Contributions (12m)</span>
+                  </span>
+                  <strong id="gh-total" class="gh-live-total">2,170</strong>
+                </div>
+                <div id="gh-mini-graph" class="gh-mini-graph" aria-hidden="true"></div>
+                <p id="gh-live-meta" class="mono muted-note">
+                  @aneek22112007-tech · Syncing live contribution feed
+                </p>
+              </div>
+              <!-- TODO(aneek): Add additional open-source PRs or formal experience entries if needed -->
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. CONTACT & FOOTER -->
+      <section id="contact" class="section reveal-section contact-section">
+        <div class="container">
+          <div class="glass-card contact-card">
+            <div class="contact-card__copy">
+              <p class="section-kicker mono">05 // Contact</p>
+              <h2 class="section-title">Let&apos;s build verifiable systems.</h2>
+              <p>
+                Open to engineering collaborations across agentic safety, backend infrastructure, and
+                cloud-native runtimes.
+              </p>
+            </div>
+
+            <div class="contact-card__actions">
+              <a class="btn btn--primary magnetic" href="mailto:aneek22112007@gmail.com">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span>Email Me</span>
+              </a>
+
+              <button
+                type="button"
+                id="copy-email"
+                class="btn btn--secondary"
+                data-email="aneek22112007@gmail.com"
+              >
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                <span>Copy Email</span>
+              </button>
+
+              <a
+                class="btn btn--ghost"
+                href="https://github.com/aneek22112007-tech"
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub ↗
+              </a>
+
+              <a
+                class="btn btn--ghost"
+                href="https://www.linkedin.com/in/aneek-das-97a468332/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                LinkedIn ↗
+              </a>
+
+              <a class="btn btn--ghost" href="./aneek-das-resume.pdf" download>
+                Resume PDF ↓
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="mono">© <span id="year">2026</span> Aneek Das · Bengaluru, India</p>
+        <p class="mono footer-note">Built with vanilla HTML, CSS, Lenis, and GSAP</p>
+      </div>
+    </footer>
+
+    <!-- Toast confirmation for clipboard copy -->
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Pinned CDN libraries (exact versions) -->
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script src="./assets/js/main.js" defer></script>
   </body>
 </html>
